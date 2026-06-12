@@ -1,0 +1,120 @@
+Validation Report: Semi-structured JSON ETL Pipeline
+===================================================
+
+Project
+-------
+Develop a Python-based Data Ingestion and Transformation Pipeline for Semi-structured Data
+
+Dataset
+-------
+Source: DummyJSON Products API
+Endpoint: https://dummyjson.com/products?limit=30
+
+Reason for selection:
+The products endpoint returns semi-structured JSON with a top-level products array,
+nested objects, and repeated arrays. This makes it appropriate for demonstrating
+JSON ingestion, flattening, type conversion, missing-value handling, and relational
+output design.
+
+Target Output Files
+-------------------
+1. output/products.csv
+2. output/product_reviews.csv
+3. output/product_tags.csv
+4. output/product_images.csv
+
+Target Schema Verification
+--------------------------
+The script verifies that each output CSV file exists and that its header matches the
+designed schema.
+
+Designed Schema
+---------------
+products.csv:
+product_id, title, description, category, brand, sku, price, discount_percentage,
+rating, stock, weight, dimension_width, dimension_height, dimension_depth,
+warranty_information, shipping_information, availability_status, return_policy,
+minimum_order_quantity, created_at, updated_at, barcode, qr_code, thumbnail
+
+product_reviews.csv:
+review_id, product_id, review_rating, review_comment, review_date, reviewer_name,
+reviewer_email
+
+product_tags.csv:
+product_id, tag_sequence, tag
+
+product_images.csv:
+product_id, image_sequence, image_url
+
+Transformation Logic
+--------------------
+- The root products array is extracted from the source JSON.
+- Product-level scalar fields are mapped directly.
+- dimensions is flattened into dimension_width, dimension_height, and dimension_depth.
+- meta is flattened into created_at, updated_at, barcode, and qr_code.
+- tags is expanded into product_tags.csv.
+- images is expanded into product_images.csv.
+- reviews is expanded into product_reviews.csv.
+- Numeric fields such as price, rating, stock, and weight are converted into numeric types.
+- Missing brand/category/title values are handled using defaults where appropriate.
+- Timestamps are normalized to ISO format where possible.
+
+Error Handling Demonstrated
+---------------------------
+The script handles:
+- HTTP errors
+- network failures
+- timeout errors
+- malformed JSON responses
+- missing required products key
+- invalid products array type
+- malformed product records
+- invalid numeric conversions
+- malformed nested objects
+- output schema mismatches
+
+Local Test Command Used
+-----------------------
+python semi_structured_etl.py --use-sample --output-dir output
+
+Sample Successful Execution Log
+-------------------------------
+INFO | Using embedded sample payload for offline verification.
+INFO | Wrote 3 rows to output/products.csv
+INFO | Wrote 3 rows to output/product_reviews.csv
+INFO | Wrote 6 rows to output/product_tags.csv
+INFO | Wrote 4 rows to output/product_images.csv
+INFO | Output schema verification passed for all CSV files.
+INFO | ETL completed successfully. products=3 reviews=3 tags=6 images=4 output_dir=output
+
+Online Execution Command
+------------------------
+python semi_structured_etl.py --limit 30 --output-dir output
+
+Expected Online Behavior
+------------------------
+When internet access is available, the script calls:
+https://dummyjson.com/products?limit=30
+
+The API response is parsed, transformed, and written into the four structured CSV files.
+
+Success Criteria Mapping
+------------------------
+1. GitHub repository link is provided in the task comment.
+   - Include the repository URL after uploading these files.
+
+2. The semi_structured_etl.py script runs successfully without errors.
+   - Verified using the embedded sample mode.
+
+3. The script successfully ingests data from a publicly available semi-structured source.
+   - Default execution uses the DummyJSON Products API.
+
+4. The transformed output data conforms to the designed structured schema.
+   - Header validation is implemented in validate_output_schema().
+
+5. Nested structures and arrays from the source data are correctly flattened or handled.
+   - Nested objects are flattened.
+   - Arrays are represented as relational child CSV files.
+
+6. The script demonstrates basic error handling for ingestion or transformation issues.
+   - Implemented using explicit exception handling, logging, warnings, and schema validation.

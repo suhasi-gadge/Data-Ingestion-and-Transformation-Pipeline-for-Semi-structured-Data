@@ -1,0 +1,4 @@
+review_id,product_id,review_rating,review_comment,review_date,reviewer_name,reviewer_email
+1-1,1,2,Very unhappy with my purchase!,2024-05-23T08:56:21.618000+00:00,John Doe,john.doe@example.com
+1-2,1,5,Very satisfied!,2024-05-23T08:56:21.618000+00:00,Jane Smith,jane.smith@example.com
+2-1,2,4,Very satisfied!,2024-05-23T08:56:21.618000+00:00,Alice Johnson,alice.johnson@example.com
